@@ -1,0 +1,11 @@
+# This is the public client. Exclude local exports and server configuration.
+*.json
+*.log
+*.zip
+.env*
+private-invites*
+cloud/
+.wrangler/
+__pycache__/
+.DS_Store
+Thumbs.db
