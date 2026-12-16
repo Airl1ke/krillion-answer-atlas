@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Krillion Answer Atlas
 // @namespace    https://krillion.io/
-// @version      5.33
+// @version      5.37
 // @description  Shows cloud suggestions for Krillion and automatically shares successful results while enabled.
 // @match        https://krillion.io/*
 // @updateURL    none
@@ -19,9 +19,9 @@
     GM_registerMenuCommand('Atlas • enable',()=>{GM_setValue('atlas:paused',false);location.reload();});
     return;
   }
-  if (!GM_getValue('atlas:participation:1',false)) {
-    if (!window.confirm('Enable Krillion Answer Atlas? Atlas asks the cloud for suggestions for each prompt. While enabled, it automatically uploads your successful answers, prompts, tiers, game mode and time. Network ranges help validate results. Offline uploads retry for up to 24 hours. Cancel to leave Atlas off.')) return;
-    GM_setValue('atlas:participation:1',true);
+  if (!GM_getValue('atlas:participation:2',false)) {
+    if (!window.confirm('Enable Krillion Answer Atlas? Atlas asks the cloud for suggestions for each prompt. While enabled, it automatically uploads your successful answers, prompts, tiers, game mode and time. Network ranges help validate results. Atlas also checks your previously recorded personal results for missing answers and retries unsent reports when reopened. Imports and unrelated files are excluded. Cancel to leave Atlas off.')) return;
+    GM_setValue('atlas:participation:2',true);
   }
   if (!document.head || !document.body) {
     const ready = new MutationObserver(() => {
@@ -276,7 +276,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     #kr-helper select{color-scheme:light;color:#beebff;-webkit-text-fill-color:#beebff;text-transform:uppercase}
     #kr-helper select option{color-scheme:light;color:#132b3d;-webkit-text-fill-color:#132b3d;background:#e4f4f0;text-shadow:none}
     #kr-helper .row{display:flex;gap:7px;margin:7px 0}
-    #kr-helper .row button,#kr-helper [data-a=milestones],#kr-helper [data-a=party-controls],#kr-helper .pager button{
+    #kr-helper .row button,#kr-helper [data-a=milestones],#kr-helper [data-a=party-controls]{
       background:linear-gradient(120deg,#10273a,#0d2938);border:1px solid #5791a8;box-shadow:inset 0 0 0 1px #213e50;clip-path:var(--cut);padding:5px 7px;line-height:1.05}
     #kr-helper .row button{flex:1;min-width:0;padding-block:8px}
     #kr-helper .row button:hover,#kr-helper [data-a=milestones]:hover,#kr-helper [data-a=party-controls]:hover{background:#133f50;border-color:var(--cyan)}
@@ -306,7 +306,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     #kr-helper .confirmed .mark{background:var(--kr-rarity)}
     #kr-helper .unrated .mark,#kr-helper .miss .mark{height:2px;border:0;background:#95abbc}
     #kr-helper .r{max-width:38%;color:var(--kr-rarity,var(--blue));text-align:right;font-size:.93em}
-    #kr-helper .pager{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+
     #kr-helper .keys,#kr-helper .said-list,#kr-helper .tip{margin-top:8px}
     #kr-helper .memory-card{position:relative;overflow:hidden;border-color:#45849b}
     #kr-helper .mem-art{position:absolute;inset:0;background:var(--shallow) center right/100% 100% no-repeat;image-rendering:pixelated}
@@ -374,6 +374,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       #kr-helper > header .on-air{justify-self:start}
       #kr-helper > header .btn{font-size:1em}
     }
+    #kr-helper > header .on-air:not([data-link=online]){--edge:#7793a3;color:#d3e1e8}
+    #kr-helper > header .on-air:not([data-link=online])::before{background:linear-gradient(#354957 50%,#223541 50%)}
+    #kr-helper > header .on-air:not([data-link=online]) svg,#kr-helper .on-air[data-link=online] .link-state{display:none}
     #kr-helper .on-air svg{pointer-events:none}
     #kr-helper > header .on-air:hover{--edge:#ffdfda;--lit:#c72d45}
     #kr-helper .on-air[data-pending=true]{--edge:#ffcc75}
@@ -386,11 +389,54 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     #kr-helper .connection .btn:hover{border-color:var(--cyan)}
     #kr-helper .meta{margin-top:4px}
     #kr-helper .list:empty{display:none}
-    #kr-helper .pager:not([hidden]){border-top:1px dashed var(--line);padding:6px 0 2px}
-    #kr-helper .pager button:disabled{opacity:.45}
+    #kr-helper .list{max-height:min(42vh,27em);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#5497aa #091c2b;overflow-anchor:none}
+    #kr-helper .list:focus-visible{outline:1px solid var(--cyan)}
     #kr-helper .body .keys{line-height:1.25}
     #kr-helper .chip:focus-visible{outline:2px solid var(--cyan)}
     @container(max-width:300px){#kr-helper nav button{letter-spacing:0;font-size:1em}}
+    #kr-helper .link-state{pointer-events:none;font:normal 15px/1 KrillionPixel,monospace;letter-spacing:.07em}
+    #kr-helper .body .q{line-height:1.12;letter-spacing:.048em}
+    #kr-helper .body.resting{padding-bottom:max(44px,16cqw)}
+    #kr-helper .resting .q{padding:4px 0 5px}
+    #kr-helper .resting .keys,#kr-helper .said-list:empty,#kr-helper .meta:empty{display:none}
+    #kr-helper .signal,#kr-helper .body .meta:not(:empty){display:inline-flex;align-items:center;margin:6px 0 0;gap:7px;line-height:1.1;vertical-align:middle;max-width:100%;overflow-wrap:anywhere}
+    #kr-helper .signal{color:var(--cyan);letter-spacing:.055em;font-size:1.04em}
+    #kr-helper .signal::before{content:"";width:7px;height:7px;flex:none;background:currentColor;clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
+    #kr-helper .body .meta:not(:empty)::before{content:"";width:2px;height:2px;background:currentColor;margin-left:8px}
+    #kr-helper .signal[data-state=empty],#kr-helper .signal[data-state=offline]{color:var(--coral)}
+    #kr-helper .signal:is([data-state=empty],[data-state=offline])::before{clip-path:none;width:4px;height:12px;background:linear-gradient(currentColor 58%,transparent 58% 75%,currentColor 75%)}
+    #kr-helper .signal[data-state=gold]{color:#ffda76;font-size:1.15em;font-weight:bold}
+    #kr-helper .signal[data-state=gold]::before{height:15px;width:15px;clip-path:polygon(40% 0,60% 0,60% 25%,75% 25%,75% 40%,100% 40%,100% 60%,75% 60%,75% 75%,60% 75%,60% 100%,40% 100%,40% 75%,25% 75%,25% 60%,0 60%,0 40%,25% 40%,25% 25%,40% 25%)}
+    #kr-helper .answer-tools{padding:6px 0;margin:10px 0 7px}
+    #kr-helper .answer-tools .quick{font-size:1.03em;min-height:28px}
+    #kr-helper .body [data-a=rejoin]:not([hidden]){color:var(--cyan);padding:6px 0;letter-spacing:.05em}
+    #kr-helper .body [data-a=rejoin]::before{content:"";display:inline-block;border:5px solid transparent;border-left-color:currentColor}
+    #kr-helper .body .list{margin:0;max-height:min(38vh,24em);overscroll-behavior:contain;background:#071c2ac9}
+    #kr-helper .list .chip{min-height:2.12em;margin:0;border:0;border-bottom:1px solid #214054;padding:5px 7px;background:transparent;gap:9px;letter-spacing:.025em}
+    #kr-helper .list .chip:nth-child(odd){background:#15384a66}
+    #kr-helper .list .chip.top-tier{background:linear-gradient(90deg,#463716aa,#342b1633);box-shadow:inset 3px 0 #ffd166;color:#ffe39b}
+    #kr-helper .list .chip:is(:hover,.cur,:focus-visible){background:#134254;box-shadow:inset 3px 0 var(--cyan)}
+    #kr-helper .list .n{text-align:center;color:#8cb2c8}
+    #kr-helper .list .r{text-transform:uppercase;letter-spacing:.05em}
+    #kr-helper .body .keys{font-size:.9em;margin-top:9px;letter-spacing:.038em}
+    #kr-helper .body:not(.resting){padding-bottom:max(28px,10cqw)}
+    #kr-helper .settings .setting-group{margin-bottom:10px;padding:9px 10px}
+    #kr-helper .setting-group label{min-height:2em;line-height:1.16}
+    #kr-helper .setting-group label+label{border-top:1px solid #24475999}
+    #kr-helper .settings .radio-log{margin-top:10px;border-block:1px dashed var(--line);color:var(--blue)}
+    #kr-helper .radio-log summary{padding:9px 0;color:var(--cyan)}
+    #kr-helper .radio-log .connection{padding:0 0 7px;margin:0;border:none;background:none}
+    #kr-helper .radio-log .connection strong{color:var(--ink);font-weight:normal}
+    #kr-helper .radio-log .btn{clip-path:var(--cut);background:#123448}
+    @container(max-width:320px){#kr-helper .list .chip{gap:1px 6px}#kr-helper .answer-tools .quick{font-size:1em}}
+    #kr-helper .body:not(.resting) [data-a=rejoin],#kr-helper .body:not(.has-picks) .keys{display:none}
+    #kr-helper .body:not(.has-picks){padding-bottom:max(44px,16cqw)}
+    #kr-helper .answer-tools input[type=checkbox]{width:1.12em;height:1.12em;border-radius:0}
+    #kr-helper .answer-tools label:has(:checked){color:var(--cyan)}
+    #kr-helper .radio-log summary::before{background:none!important;width:0!important;height:0!important;border:5px solid transparent;border-left-color:var(--cyan);vertical-align:middle;margin-right:3px}
+    #kr-helper .radio-log[open] summary::before{transform:rotate(90deg);transform-origin:25% 50%}
+    #kr-helper .settings .radio-log{margin-bottom:10px}
+    #kr-helper .list .top-tier .mark{width:11px;height:11px;clip-path:polygon(40% 0,60% 0,60% 25%,75% 25%,75% 40%,100% 40%,100% 60%,75% 60%,75% 75%,60% 75%,60% 100%,40% 100%,40% 75%,25% 75%,25% 60%,0 60%,0 40%,25% 40%,25% 25%,40% 25%)}
     @media(forced-colors:active){#kr-helper input[type=checkbox]{appearance:auto}#kr-helper select,#kr-helper option{-webkit-text-fill-color:currentColor}}
 
   `;
@@ -398,17 +444,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   panel.id = 'kr-helper';
   panel.innerHTML = `
 
-    <header><strong>Krillion Answer Atlas</strong><button type="button" class="on-air" data-a="connection" aria-label="On air. Open sharing status" title="Automatic sharing • View status"><svg aria-hidden="true" viewBox="0 0 36 9" width="72" height="18" shape-rendering="crispEdges"><path fill="currentColor" d="M13 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM17 2h1v1h-1zM21 2h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM21 3h1v1h-1zM17 4h1v1h-1zM19 4h1v1h-1zM21 4h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM17 6h1v1h-1zM21 6h1v1h-1zM26 2h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM31 2h1v1h-1zM30 3h1v1h-1zM30 4h1v1h-1zM30 5h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM33 2h1v1h-1zM34 2h1v1h-1zM33 3h1v1h-1zM35 3h1v1h-1zM33 4h1v1h-1zM34 4h1v1h-1zM33 5h1v1h-1zM35 5h1v1h-1zM33 6h1v1h-1zM35 6h1v1h-1z"/><path fill="#fffcdd" d="M4 3h3v3H4z"/><path class="wave" d="M3 2h1v1H3v3h1v1H3V6H2V3h1zM7 2h1v1h1v3H8v1H7V6h1V3H7z"/><path class="wave" d="M2 0h1v1H2v1H1v5h1v1h1v1H2V8H1V7H0V2h1V1h1zM8 0h1v1h1v1h1v5h-1v1H9v1H8V8h1V7h1V2H9V1H8z"/></svg></button><button class="btn" data-a="toggle" aria-expanded="true">Collapse</button></header>
+    <header><strong>Krillion Answer Atlas</strong><button type="button" class="on-air" data-a="connection" data-link="checking" aria-label="Checking cloud. Open sharing status" title="Automatic sharing • View status"><span class="link-state">CHECKING</span><svg aria-hidden="true" viewBox="0 0 36 9" width="72" height="18" shape-rendering="crispEdges"><path fill="currentColor" d="M13 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM17 2h1v1h-1zM21 2h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM21 3h1v1h-1zM17 4h1v1h-1zM19 4h1v1h-1zM21 4h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM17 6h1v1h-1zM21 6h1v1h-1zM26 2h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM31 2h1v1h-1zM30 3h1v1h-1zM30 4h1v1h-1zM30 5h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM33 2h1v1h-1zM34 2h1v1h-1zM33 3h1v1h-1zM35 3h1v1h-1zM33 4h1v1h-1zM34 4h1v1h-1zM33 5h1v1h-1zM35 5h1v1h-1zM33 6h1v1h-1zM35 6h1v1h-1z"/><path fill="#fffcdd" d="M4 3h3v3H4z"/><path class="wave" d="M3 2h1v1H3v3h1v1H3V6H2V3h1zM7 2h1v1h1v3H8v1H7V6h1V3H7z"/><path class="wave" d="M2 0h1v1H2v1H1v5h1v1h1v1H2V8H1V7H0V2h1V1h1zM8 0h1v1h1v1h1v5h-1v1H9v1H8V8h1V7h1V2H9V1H8z"/></svg></button><button class="btn" data-a="toggle" aria-expanded="true">Collapse</button></header>
     <nav aria-label="Helper views">
       <button data-view="answers" aria-pressed="true">Answers</button>
       <button data-view="settings" aria-pressed="false">Settings</button>
       <button data-view="memory" aria-pressed="false">Memory</button>
     </nav>
-    <section class="body" data-page="answers">
-      <div class="q">Waiting for a prompt…</div><div class="meta"></div>
+    <section class="body resting" data-page="answers">
+      <div class="q" aria-live="polite">Waiting for a prompt…</div><div class="signal" role="status" aria-live="polite" data-state="waiting" hidden></div><div class="meta"></div>
       <div class="answer-tools">
-        <label class="quick solo-toggle"><input type="checkbox" role="switch" data-s="autoAnswer"> Solo auto-answer</label>
-        <label class="quick party-toggle" hidden><input type="checkbox" role="switch" data-s="partyAuto"> Party auto-answer</label>
+        <label class="quick solo-toggle"><input type="checkbox" data-s="autoAnswer"> Solo auto-answer</label>
+        <label class="quick party-toggle" hidden><input type="checkbox" data-s="partyAuto"> Party auto-answer</label>
         <button class="btn" data-a="party-controls" aria-expanded="false" aria-controls="kr-party-controls">Party controls ▾</button>
       </div>
       <div class="party-controls" id="kr-party-controls" hidden>
@@ -440,9 +486,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="queue-msg" role="status"></div>
       <button class="btn" data-a="rejoin" hidden>Join a 4–6 table</button>
       <div class="auto"></div>
-      <div class="list"></div><div class="said-list"></div>
-      <div class="pager" hidden><button class="btn" data-a="previous">Previous</button>
-        <span></span><button class="btn" data-a="next">Next</button></div>
+      <div class="list" role="region" aria-label="Answer suggestions" tabindex="0"></div><div class="said-list"></div>
       <div class="keys">Tab to cycle · Alt+1–9 to pick · Alt+H to hide</div>
     </section>
     <section class="settings" data-page="settings" hidden>
@@ -477,10 +521,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     </section>
     <section class="settings" data-page="memory" hidden>
-      <div class="connection">
-        <div class="line"><strong>Automatic sharing</strong><button class="btn" data-a="retry-cloud">Retry</button></div>
-        <div class="tip cloud-info" role="status"></div>
-      </div>
       <div class="memory-card">
         <div class="mem-art" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="expedition"><span class="stage-no"></span><strong class="stage"></strong></div>
@@ -499,7 +539,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="row"><button data-a="export">Export my answers</button><button data-a="import">Import JSON</button></div>
       <div class="tip">Exports include your own successful answers only. Imports stay on this device.</div>
       <div class="notice" role="status"></div>
-      <details><summary>Clear local suggestions…</summary>
+      <details class="radio-log"><summary>Cloud status</summary><div class="connection">
+        <div class="line"><strong>Automatic sharing</strong><button class="btn" data-a="retry-cloud">Retry</button></div>
+        <div class="tip cloud-info" role="status"></div>
+      </div>
+      </details><details><summary>Clear local suggestions…</summary>
         <div class="row"><button data-a="clear-prompt">Forget current prompt…</button></div>
         <div class="row"><button data-a="clear-all">Clear local suggestions…</button></div>
       </details>
@@ -775,6 +819,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   function togglePanel() {
     const collapsed = panel.classList.toggle('collapsed');
+    if(!collapsed && !posting){scanPersonal();scheduleSync(0);}
     const button = $('[data-a="toggle"]');
     button.textContent = collapsed ? 'Expand' : 'Collapse';
     button.setAttribute('aria-expanded', String(!collapsed));
@@ -785,7 +830,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (!view) return;
     panel.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
     panel.querySelectorAll('[data-page]').forEach(p => { p.hidden = p.dataset.page !== view; });
-    if (view === 'memory') { updateSavedCount(); updateConnection(); }
+    if (view === 'memory') {
+      updateSavedCount();updateConnection();
+      $('.radio-log').open=false;
+      $('[data-page=memory]').scrollTop=0;
+    }
+    if (view === 'answers') numberAnswers();
     $('details').open = false;
   });
   panel.addEventListener('click', (e) => {
@@ -796,13 +846,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (a === 'connection') {
       if(panel.classList.contains('collapsed')) togglePanel();
       $('[data-view=memory]').click();
-      $('[data-page=memory]').scrollTop=0;
+      $('.radio-log').open=true;
+      $('.radio-log').scrollIntoView({block:'nearest'});
       $('[data-a=retry-cloud]').focus({preventScroll:true});
     } else if(a==='retry-cloud'){
       const btn=e.target;
       btn.disabled=true;
       btn.textContent='Checking…';
-      Promise.all([sendReports(),lastPrompt ? refreshSuggestions(lastPrompt) : checkLookup()]).finally(()=>{
+      Promise.all([retryPersonal(),lastPrompt ? refreshSuggestions(lastPrompt,true) : checkLookup()]).finally(()=>{
         btn.disabled=false;btn.textContent='Retry';updateConnection();
       });
     } else if (a === 'toggle') togglePanel();
@@ -817,11 +868,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       controls.hidden = !controls.hidden;
       e.target.setAttribute('aria-expanded', String(!controls.hidden));
       e.target.textContent = controls.hidden ? 'Party controls ▾' : 'Party controls ▴';
-    }
-    else if (a === 'previous' || a === 'next') {
-      answerPage += a === 'next' ? 1 : -1;
-      drawAnswerPage();
-      $('.body').scrollTop = 0;
     }
     else if (a === 'clear-prompt') {
       if (!lastPrompt || !Object.hasOwn(store, norm(lastPrompt))) return settingsMsg('No saved answers for the current prompt.');
@@ -958,8 +1004,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const answerScore = (a) => TIERS[a.tier]?.score ?? (a.rarity | 0);
   const isSaid = (a) => partySaid.has(norm(a.answer)) || (a.canonical && partySaid.has(norm(a.canonical)));
 
-  let answerPage = 0;
-  const pageSize = 9;
+  let firstShortcut = 0;
   let englishWords, compoundPairs, matchPrompt, matchedWords = [];
   function spellingRule(prompt) {
     const q = norm(prompt).replace(/[‘’']/g, '').replace(/[?.!]$/, '').trim()
@@ -1036,6 +1081,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function modeControls(){
     $('.solo-toggle').hidden=inParty();
     $('.party-toggle').hidden=!inParty();
+    const button=$('[data-a=party-controls]');
+    button.hidden=!inParty();
+    $('.party-controls').hidden=!inParty() || button.getAttribute('aria-expanded')!=='true';
   }
   function render(prompt) {
     modeControls();
@@ -1043,11 +1091,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const entry = store[norm(prompt)];
     const answers = suggestionsFor(prompt,entry);
     const matches = wordSuggestions(prompt, answers, entry?.rejected);
-    metaEl.textContent = prompt ? `${answers.length} available · ${answers.filter(a => a.tier).length} accepted` +
-      (matches.length ? ` · ${matches.length} word matches` : '') : '';
-    if(prompt) metaEl.textContent = loading ? 'Checking cloud…' :
-      cloudStatus.startsWith('Local results') ? 'Cloud unavailable · Using local answers' :
-      cloudStatus + ' · '+(settings.autoSubmit?'Pick to submit':'Pick to fill');
     visible = answers.concat(matches)
       .filter((a) => !(a.miss && settings.hideMisses))
       .filter((a) => !(settings.hideSaid && isSaid(a)))
@@ -1055,29 +1098,66 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         (b.tier ? 2 : b.checked ? 1 : 0) - (a.tier ? 2 : a.checked ? 1 : 0));
     if (cursor >= visible.length) cursor = -1;
 
-    if(prompt && !loading && !cloudStatus.startsWith('Local results')) metaEl.textContent=visible.length+' suggestions · '+(settings.autoSubmit?'Pick to submit':'Pick to fill');
-    drawAnswerPage();
-    if(!prompt) metaEl.textContent='';
-    if (!prompt) listEl.textContent='Start a round to see suggestions here.';
-    if (prompt && !visible.length && !loading) listEl.textContent = answers.length ? 'No unused answers match your filters.' : 'No suggestions yet for this prompt.';
+    drawAnswers();
+    const signal=$('.signal');
+    const usable=a=>!a.miss && !isSaid(a);
+    const star=visible.find(a=>usable(a) && a.tier==='krillion');
+    const saved=answers.some(usable);
+    const unavailable=cloudStatus.startsWith('Local results') || link==='offline';
+    const count=visible.length===1?'1 suggestion':visible.length+' suggestions';
+    let state='waiting', label='', detail='';
+    $('.body').classList.toggle('resting',!prompt);
+    $('.body').classList.toggle('has-picks',visible.length>0);
+    if(prompt){
+      if(star){
+        state='gold';
+        label='Krillion ready · '+star.answer;
+        detail=unavailable?'Offline picks':'';
+      }else if(loading){
+        state='loading';label='Checking library…';
+      }else if(unavailable){
+        state='offline';label='Cloud unavailable';
+        detail=visible.length?count:'Open Off Air to retry';
+      }else if(!saved){
+        state='empty';
+        label=answers.some(a=>!a.miss)?'No unused library answers':'No library answers';
+        if(visible.length) detail=visible.every(a=>a.wordMatch)?'Word matches only':count;
+      }else{
+        state='ready';
+        label=count;
+        detail=settings.autoSubmit?'Pick to submit':'Pick to fill';
+      }
+    }
+    signal.hidden=!label;
+    signal.dataset.state=state;
+    if(signal.textContent!==label) signal.textContent=label;
+    metaEl.textContent=detail;
     saidEl.textContent = partySaid.size ? `said in party (${partySaid.size}): ${[...partySaid].join(', ')}` : '';
   }
 
-  function drawAnswerPage() {
-    const pages = Math.max(1, Math.ceil(visible.length / pageSize));
-    answerPage = Math.max(0, Math.min(pages - 1, answerPage));
-    $('.pager').hidden = pages === 1;
-    $('.pager span').textContent = `${answerPage + 1} / ${pages}`;
-    $('[data-a="previous"]').disabled = answerPage === 0;
-    $('[data-a="next"]').disabled = answerPage === pages - 1;
-    listEl.textContent = '';
-    const start = answerPage * pageSize;
-    visible.slice(start, start + pageSize).forEach((a, offset) => {
-      const i = start + offset;
+  function numberAnswers(){
+    const items=listEl.children;
+    if(!items.length) {firstShortcut=0; return;}
+    const top=listEl.getBoundingClientRect().top;
+    let lo=0,hi=items.length-1;
+    while(lo<hi){
+      const mid=(lo+hi)>>1;
+      if(items[mid].getBoundingClientRect().top<top-1) lo=mid+1;
+      else hi=mid;
+    }
+    for(let i=firstShortcut;i<Math.min(firstShortcut+9,items.length);i++) items[i].querySelector('.n').textContent='';
+    firstShortcut=lo;
+    for(let i=lo;i<Math.min(lo+9,items.length);i++) items[i].querySelector('.n').textContent=String(i-lo+1);
+  }
+  listEl.addEventListener('scroll',numberAnswers,{passive:true});
+  function drawAnswers() {
+    const scroll=listEl.scrollTop;
+    const fragment=document.createDocumentFragment();
+    visible.forEach((a,i)=>{
       const b = document.createElement('button');
       b.className = 'chip' + (isSaid(a) ? ' said' : '') + (a.miss ? ' miss' : '') + (i === cursor ? ' cur' : '');
       b.innerHTML = '<span class="n"></span><span class="mark" aria-hidden="true"></span><span class="w"></span><span class="r"></span>';
-      b.querySelector('.n').textContent = offset < 9 ? String(offset + 1) : '';
+
       b.querySelector('.w').textContent = a.answer + (a.canonical && norm(a.canonical) !== norm(a.answer) ? ` → ${a.canonical}` : '');
       const r = b.querySelector('.r');
       const confirmed = Object.hasOwn(TIERS, a.tier);
@@ -1086,8 +1166,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       else if (tier) {
         const { name, color } = TIERS[tier];
         b.style.setProperty('--kr-rarity', `var(--tier-${tier}, ${color})`);
+        if(confirmed && tier==='krillion' && !isSaid(a)) b.classList.add('top-tier');
         b.classList.add(confirmed ? 'confirmed' : 'estimated');
-        r.textContent = confirmed ? name : `Est. ${name}`;
+        r.textContent = (confirmed ? name : `Est. ${name}`).replace(' 🌟','').replace(' 🤡','');
         b.title = confirmed ? `Confirmed by the game: ${name}` : `Estimated from the saved ${a.rarity}/5 rating`;
       } else {
         b.classList.add('unrated');
@@ -1095,8 +1176,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         b.title = a.wordMatch ? 'Matches the prompt. Pending game confirmation.' : 'No rarity recorded yet';
       }
       b.addEventListener('click', () => fillInput(a, settings.autoSubmit, true));
-      listEl.appendChild(b);
+      fragment.appendChild(b);
     });
+    listEl.replaceChildren(fragment);
+    listEl.scrollTop=scroll;
+    firstShortcut=0;
+    numberAnswers();
 
   }
   // ---------- Learning real results ----------
@@ -1115,24 +1200,39 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const pendingKey = cloudKey+':reportsV2';
   const queue = () => GM_getValue(pendingKey,[]);
   const personalStore = () => GM_getValue('atlas:personal:v2',{});
-  let posting=false, reportStatus='', cloudStatus='Waiting for prompt', loading=false;
+  let posting=false, reportStatus='', cloudStatus='Cloud check pending', loading=false;
+  let link='checking', uploadFailed=false, lastContact=0, probing=false;
+  function setLink(value){
+    link=value;
+    lastContact=Date.now();
+    updateConnection();
+  }
   function updateConnection(){
     if(typeof panel==='undefined') return;
     const n=queue().length;
     const summary=n ? n+' pending'+(reportStatus?' · '+reportStatus:'') : reportStatus || 'No pending uploads';
     const label=panel.querySelector('.cloud-info');
-    const text=cloudStatus+' · '+summary;
+    const status=lastPrompt?cloudStatus:link==='online'?'Cloud connected':link==='offline'?'Cloud unavailable':'Checking connection…';
+    const text=status+' · '+summary+' · '+scanned+' personal answers scanned';
     if(label.textContent!==text) label.textContent=text;
     const button=panel.querySelector('.on-air');
     button.dataset.pending=String(n>0);
-    button.title='Automatic sharing • '+summary+' • View status';
+    const state=uploadFailed?'offline':link;
+    const name=state==='online'?'On air':state==='checking'?'Checking':'Off air';
+    button.dataset.link=state;
+    const caption=button.querySelector('.link-state');
+    if(caption.textContent!==name.toUpperCase()) caption.textContent=name.toUpperCase();
+    button.title=name+' • '+(uploadFailed?'Upload failed':cloudStatus)+' • '+summary+' • View status';
+    button.setAttribute('aria-label',name+'. Open sharing status');
   }
   async function checkLookup(){
+    if(probing) return;
+    probing=true;
     const current=generation;
     try{
       const result=await request('/lookup',null,{prompt:"Name a feature a modern car can have (like cruise control)"},12000);
-      if(generation===current) cloudStatus=Array.isArray(result)&&result.length?'Cloud connected':'Lookup unavailable';
-    }catch(e){if(generation===current) cloudStatus=e.message;}
+      if(!lastPrompt && generation===current) cloudStatus=Array.isArray(result)&&result.length?'Cloud connected':'Lookup unavailable';
+    }catch(e){if(!lastPrompt && generation===current) cloudStatus=e.message;}
   }
   let submittedAt=0, submittedPrompt='';
   function trackSubmission(text) {
@@ -1150,64 +1250,170 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const mine=personalStore();
     learnResult(mine,prompt,typed,canonical,tier,false,false);
     GM_setValue('atlas:personal:v2',mine);
-    if(prompt.length>300 || answer.length>80 || /[\x00-\x1f<>]/.test(prompt+answer)) return;
-    const rows=queue();
-    rows.push({prompt,answer,tier,mode:inParty()?'party':'solo',time:Date.now(),id:crypto.randomUUID()});
+    const rows=queue(),k=signature(prompt,answer);
+    if(!validPart(prompt,300)||!validPart(answer,80)||GM_getValue(checkedKey,{})[k]||
+       rows.some(r=>signature(r.prompt,r.answer)===k)) return;
+    rows.unshift({prompt,answer,tier,mode:inParty()?'party':'solo',time:Date.now(),id:crypto.randomUUID()});
     GM_setValue(pendingKey,rows);
     updateConnection();
-    setTimeout(sendReports,0);
+    scheduleSync(0);
   }
-  function request(path,key,body,timeout=90000,raw=false) {
-    return new Promise((resolve,reject)=>GM_xmlhttpRequest({
-      method:body?'POST':'GET',url:endpoint+path,anonymous:true,redirect:'error',timeout,
-      headers:{'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})},
-      data:body?JSON.stringify(body):undefined,
-      onload:r=>{
-        if(r.status!==200) return reject(Object.assign(Error('Cloud HTTP '+r.status),{code:r.status}));
-        if(raw) return resolve(r.responseText);
-        try {resolve(JSON.parse(r.responseText));} catch {reject(Error('Invalid cloud response'));}
-      },onerror:()=>reject(Error('Offline')),ontimeout:()=>reject(Error('Cloud timed out'))
-    }));
+  const checkedKey=cloudKey+':checkedV3';
+  const signature=(prompt,answer)=>JSON.stringify([norm(prompt),norm(answer)]);
+  const validPart=(s,n)=>typeof s==='string' && s.length<=n && norm(s) &&
+    !/[\x00-\x1f<>\u202a-\u202e\u2066-\u2069]/.test(s) && !['__proto__','prototype','constructor'].includes(norm(s));
+  let syncTimer, failures=0, nextTry=0, lookupRetry, scanned=0;
+  const known=new Map(), inflight=new Map();
+  function scanPersonal(){
+    const checked=GM_getValue(checkedKey,{});
+    const previous=new Map(queue().map(r=>[signature(r.prompt,r.answer),r]));
+    const pending=new Map();
+    scanned=0;
+    // Only personalStore is written by the game recorder. Never scan imported or shared suggestions.
+    for(const entry of Object.values(personalStore())){
+      if(!Array.isArray(entry?.answers)||!validPart(entry.prompt,300)) continue;
+      for(const a of entry.answers){
+        const answer=a?.canonical||a?.answer;
+        if(!a?.mine||a.miss||!Object.hasOwn(TIERS,a.tier)||!validPart(answer,80)) continue;
+        scanned++;
+        const k=signature(entry.prompt,answer);
+        if(checked[k]||pending.has(k)) continue;
+        const prior=previous.get(k);
+        pending.set(k,prior||{prompt:entry.prompt,answer,tier:a.tier,id:crypto.randomUUID()});
+      }
+    }
+    GM_setValue(pendingKey,[...pending.values()]);
+    updateConnection();
+  }
+  function request(path,key,body,timeout=12000,raw=false){
+    return new Promise((resolve,reject)=>{
+      let done=false,handle;
+      const finish=(fn,v)=>{if(done)return;done=true;clearTimeout(timer);
+        if(path==='/lookup'){
+          const valid=fn===resolve && Array.isArray(v) && (!v.length || v.some(a=>cleanAnswer(a)));
+          if(fn===resolve && !valid){fn=reject;v=Error('Invalid cloud response');}
+          setLink(valid && (typeof navigator==='undefined' || navigator.onLine!==false)?'online':'offline');
+        }else if(path==='/report'){
+          uploadFailed=fn!==resolve || v?.received!==true;
+          updateConnection();
+        }
+        fn(v);};
+      const fail=(msg,code=0)=>finish(reject,Object.assign(Error(msg),{code}));
+      const timer=setTimeout(()=>{fail('Cloud timed out');handle?.abort?.();},timeout+1000);
+      try{
+        handle=GM_xmlhttpRequest({
+          method:body?'POST':'GET',url:endpoint+path,anonymous:true,redirect:'error',timeout,
+          headers:{'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})},
+          data:body?JSON.stringify(body):undefined,
+          onload:r=>{
+            if(r.status!==200) return fail(r.status===429?'Cloud busy':r.status?'Cloud HTTP '+r.status:'Cannot reach cloud',r.status);
+            if(raw) return finish(resolve,r.responseText);
+            try {finish(resolve,JSON.parse(r.responseText));} catch {fail('Invalid cloud response');}
+          },onerror:()=>fail('Cannot reach cloud'),onabort:()=>fail('Request interrupted'),ontimeout:()=>fail('Cloud timed out')
+        });
+      }catch{fail('Check Tampermonkey permissions');}
+    });
+  }
+  function lookup(prompt,force=false){
+    const p=norm(prompt),cache=known.get(p);
+    if(!force && cache && Date.now()-cache.at<90000) return Promise.resolve(cache.rows);
+    if(inflight.has(p)) return inflight.get(p);
+    const pending=request('/lookup',null,{prompt}).then(data=>{
+      if(!Array.isArray(data)) throw Error('Invalid lookup');
+      const rows=data.map(cleanAnswer).filter(Boolean);
+      known.delete(p);
+      known.set(p,{at:Date.now(),rows});
+      if(known.size>20) known.delete(known.keys().next().value);
+      return rows;
+    }).finally(()=>inflight.delete(p));
+    inflight.set(p,pending);
+    return pending;
+  }
+  function scheduleSync(delay){
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(sendReports,Math.max(delay,nextTry-Date.now()));
+  }
+  function receipt(matches,reason){
+    if(!matches.length) return;
+    const checked=GM_getValue(checkedKey,{}),ids=new Set();
+    for(const r of matches){
+      checked[signature(r.prompt,r.answer)]=reason;
+      ids.add(r.id);
+    }
+    GM_setValue(checkedKey,checked);
+    GM_setValue(pendingKey,queue().filter(r=>!ids.has(r.id)));
   }
   async function sendReports(){
     if(posting) return;
     const row=queue()[0];
-    if(!row) return;
+    if(!row){uploadFailed=false;updateConnection();return;}
+    if(Date.now()<nextTry){scheduleSync(0);return;}
     posting=true;
+    let delay=3400;
     try{
-      if(Date.now()-row.time>86400000) reportStatus='Expired report kept locally';
-      else {
-        await request('/report',null,row);
-        reportStatus='Report sent';
+      const rows=await lookup(row.prompt);
+      const existing=new Set(rows.flatMap(answerNames));
+      receipt(queue().filter(r=>norm(r.prompt)===norm(row.prompt)&&existing.has(norm(r.answer))),'present');
+      if(existing.has(norm(row.answer))){
+        reportStatus='Already in cloud';
+      }else{
+        // When a saved result lacks recent report metadata, use this reporting session.
+        const payload={...row,time:row.time && Math.abs(Date.now()-row.time)<82800000 ? row.time : Date.now(),
+          mode:row.mode || (inParty()?'party':'solo')};
+        const ack=await request('/report',null,payload);
+        if(ack?.received!==true) throw Error('Missing upload receipt');
+        receipt([row],'reported');
+        reportStatus='Sent for confirmation';
       }
-      GM_setValue(pendingKey,queue().filter(r=>r.id!==row.id));
-      if(queue().length) setTimeout(sendReports,2500);
+      if(!queue().length) uploadFailed=false;
+      failures=0;nextTry=Date.now()+delay;
     }catch(e){
-      reportStatus=e.message;
-      if(e.code===400) GM_setValue(pendingKey,queue().filter(r=>r.id!==row.id));
-    }finally{posting=false;updateConnection();}
+      failures++;
+      delay=e.code===429?90000:Math.min(300000,4000*2**Math.min(failures-1,7));
+      if(e.code===400){
+        const remaining=queue().filter(r=>r.id!==row.id);
+        GM_setValue(pendingKey,remaining.concat(row));
+        if(remaining.length) delay=4000;
+      }
+      nextTry=Date.now()+delay;
+      reportStatus=e.message+' · Retry scheduled';
+    }finally{
+      posting=false;updateConnection();
+      if(queue().length) scheduleSync(delay);
+    }
   }
   let generation=0, cloudRows=[], activePrompt='';
-  async function refreshSuggestions(prompt){
+  async function refreshSuggestions(prompt,force=false,attempt=0){
+    clearTimeout(lookupRetry);
     const current=++generation;
+    if(activePrompt!==prompt) cloudRows=known.get(norm(prompt))?.rows||[];
     activePrompt=prompt;
-    cloudRows=[];
     loading=!!prompt;
-    cloudStatus=prompt?'Checking cloud…':'Waiting for prompt';
+    cloudStatus=prompt?'Checking cloud…':'Cloud check pending';
+    updateConnection();
     if(!prompt) return;
     try{
-      const rows=await request('/lookup',null,{prompt});
+      const rows=await lookup(prompt,force);
       if(current!==generation) return;
-      if(!Array.isArray(rows)) throw Error('Unexpected cloud response');
-      cloudRows=rows.map(cleanAnswer).filter(Boolean);
+      cloudRows=rows;
       cloudStatus=cloudRows.length+' cloud';
     }catch(e){
       if(current!==generation) return;
       cloudStatus='Local results • '+e.message;
+      if(attempt<3 && e.code!==400 && e.code!==403){
+        lookupRetry=setTimeout(()=>{
+          if(current===generation && lastPrompt===prompt) refreshSuggestions(prompt,true,attempt+1);
+        },e.code===429?90000:[3000,12000,45000][attempt]);
+      }
     }
     loading=false;
     updateConnection();
     if(lastPrompt===prompt) render(prompt);
+  }
+  function retryPersonal(){
+    if(!posting) scanPersonal();
+    nextTry=0;
+    return sendReports();
   }
   function suggestionsFor(prompt,entry){
     const list=(entry?.answers || []).slice();
@@ -1249,18 +1455,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const hash=Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('');
       if(hash!=='a161c00487a7812ba8f9c22ee95d091d700c96932eb6037f5f580ba61146661a') throw Error('Library differs from the NEWEST build.');
       notes.push('Verified the private feed and all 164,436 original entries.');
-    }catch(e){notes.push(step+' failed: '+e.message);}
+    }catch(e){
+      notes.push(step+' failed: '+e.message);
+      if(!e.code) notes.push('Check that Tampermonkey can connect to '+new URL(endpoint).host+'. If that host also times out in your browser, try another network. Pending personal results stay on this device.');
+    }
     return notes.join('\n');
   }
   GM_registerMenuCommand('Atlas • Test live cloud',async()=>alert(await liveCheck()));
   GM_registerMenuCommand('Atlas • cloud status / retry',()=>{
     alert(cloudStatus+' • automatic sharing on • '+queue().length+' pending '+reportStatus);
-    sendReports();
-    refreshSuggestions(lastPrompt);
+    retryPersonal();
+    refreshSuggestions(lastPrompt,true);
   });
   GM_registerMenuCommand('Atlas • turn off',()=>{
     GM_setValue('atlas:paused',true);
-    GM_setValue('atlas:participation:1',false);
+    GM_setValue('atlas:participation:2',false);
     location.reload();
   });
   GM_registerMenuCommand('Atlas • enter export key',async()=>{
@@ -1278,7 +1487,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const key=invite();
     if(!key) return alert('Enter a download key first.');
     try{
-      const data=await request('/base.json',key);
+      const data=await request('/base.json',key,null,90000);
       let cursor=0;
       while(true){
         const rows=await request('/sync?after='+cursor,key);
@@ -1296,8 +1505,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }catch(e){alert(e.message);}
   });
 
-  setInterval(sendReports,15000);
-  setTimeout(sendReports,1000);
+  if(typeof window!=='undefined'){
+    if(navigator.onLine===false) setLink('offline');
+    window.addEventListener('offline',()=>{
+      setLink('offline');
+      cloudStatus='Local results • Offline';
+      updateConnection();
+      if(lastPrompt) render(lastPrompt);
+    });
+    function probe(){
+      if(document.hidden || loading || probing || navigator.onLine===false) return;
+      if(lastPrompt && link==='offline') refreshSuggestions(lastPrompt,true);
+      else checkLookup();
+    }
+    setTimeout(()=>{if(link==='checking') probe();},600);
+    setInterval(()=>{if(Date.now()-lastContact>90000) probe();},15000);
+    window.addEventListener('online',()=>{
+      retryPersonal();
+      if(lastPrompt) refreshSuggestions(lastPrompt,true);else checkLookup();
+    });
+    window.addEventListener('pageshow',e=>{if(e.persisted) retryPersonal();});
+    setTimeout(()=>{scanPersonal();sendReports();},1000);
+  }
 
 
   function record(prompt, typed, canonical, tier, miss) {
@@ -1442,15 +1671,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       e.preventDefault();
       cursor = e.shiftKey ? (cursor <= 0 ? visible.length - 1 : cursor - 1) : (cursor + 1) % visible.length;
       fillInput(visible[cursor], false);
-      answerPage = Math.floor(cursor / pageSize);
-      drawAnswerPage();
+      listEl.querySelector('.cur')?.classList.remove('cur');
+      const selected=listEl.children[cursor];
+      if(selected){
+        selected.classList.add('cur');
+        if(selected.offsetTop-listEl.children[0].offsetTop<listEl.scrollTop) listEl.scrollTop=selected.offsetTop-listEl.children[0].offsetTop;
+        else if(selected.getBoundingClientRect().bottom>listEl.getBoundingClientRect().bottom)
+          listEl.scrollTop+=selected.getBoundingClientRect().bottom-listEl.getBoundingClientRect().bottom;
+        numberAnswers();
+      }
       return;
     }
     if (!e.altKey || e.ctrlKey || e.metaKey) return;
     const k = /^Digit[1-9]$/.test(e.code) ? e.code.slice(-1) : e.code==='KeyH' ? 'h' : e.key.toLowerCase();
-    if (/^[1-9]$/.test(k) && visible[answerPage * pageSize + +k - 1]) {
+    if (/^[1-9]$/.test(k) && visible[firstShortcut + +k - 1]) {
       e.preventDefault();
-      cursor = answerPage * pageSize + +k - 1;
+      cursor = firstShortcut + +k - 1;
       fillInput(visible[cursor], settings.autoSubmit);
       render(lastPrompt);
 
@@ -1707,7 +1943,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const input = gameInput();
     if (!party && roundDoneFor === lastPrompt) releasePending();
     if (!lastPrompt || !input || (!party && roundDoneFor === lastPrompt)) {
-      autoEl.textContent = 'Waiting for an open round…';
+      autoEl.textContent = '';
       return;
     }
     const now = Date.now();
@@ -1729,6 +1965,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       autoEl.textContent = 'Paused while the answer box has text.';
       return;
     }
+    if(!pending && !visible.some(a=>!a.miss && !isSaid(a))){
+      if(autoEl.textContent) autoEl.textContent='';
+      return;
+    }
     if (!pending && !auto.tried.size) {
       const readUntil = promptSeenAt + Math.max(450, promptWordCount * 60000 / settings.readingWpm);
       if (now < readUntil) {
@@ -1744,7 +1984,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     const next = pending?.answer || (party ? pickPartyAnswer() : visible.find(availableAnswer));
-    if (!next) { autoEl.textContent = 'No unused saved answers.'; return; }
+    if (!next) { autoEl.textContent = visible.length && visible.every(a=>auto.tried.has(norm(a.answer))) ? 'All picks tried' : ''; return; }
     if (!pending) {
       auto.pending = pending = { answer: next, input, sends: 0, typed: '', pace: 55 + Math.random() * 80 };
     }
@@ -1789,13 +2029,55 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   setInterval(checkRequeue, 100);
 
   // ---------- Watch the page ----------
-  function checkPrompt() {
-    const prompts = [...document.querySelectorAll('.ds-card .prompt')].filter(
-      (el) => !el.closest('.pf-newcat') && !el.closest('.gone')
-    );
-    const el = prompts[prompts.length - 1];
-    const text = el && el.textContent.trim();
+  // Prefer live game labels. Some party layouts have no .ds-card wrapper.
+  let lastFallbackAt=-Infinity, fallbackNode=null;
+  function readLabel(node,strict){
+    if(!node?.isConnected || node.closest('#kr-helper, .gone, [hidden], [inert], [aria-hidden="true"], .pf-say, .ds-landed, .ds-reject, .chat, [role="log"], [contenteditable], textarea, script, style, nav, button, [class*="chat" i], [class*="history" i]')) return '';
+    if(!node.getClientRects().length || getComputedStyle(node).visibility!=='visible') return '';
+    if(node.checkVisibility && !node.checkVisibility({opacityProperty:true,visibilityProperty:true})) return '';
+    const raw=(node.innerText ?? node.textContent ?? '').replace(/[\u200b\ufeff]/g,'').trim();
+    if(!raw || raw.length>320) return '';
 
+    const clean=raw.replace(/\s+/g,' ');
+    if(strict && !/^name\s+\S+\s+\S/i.test(clean)) return '';
+    return clean;
+  }
+  function detectPrompt(force=false){
+    const main=[...document.querySelectorAll('.ds-card .prompt, .prompt, .ds-prompt, .pf-prompt, [data-testid="prompt"], [data-game-prompt]')].reverse();
+    const active=main.filter(el=>!el.closest('.pf-newcat'));
+    for(const el of [...active,...main.filter(el=>el.closest('.pf-newcat'))]){
+      const value=readLabel(el,false);
+      if(value && (/^name\s/i.test(value)||el.closest('.ds-card'))) return value;
+    }
+    const cached=readLabel(fallbackNode,true);
+    if(!force && performance.now()-lastFallbackAt<300) return cached;
+    lastFallbackAt=performance.now();
+    fallbackNode=null;
+    const hasInput=!!gameInput();
+    const selector='h1,h2,h3,h4,[role="heading"],[class*="prompt" i],.pf-newcat,.ds-card';
+    const candidates=new Set(document.querySelectorAll(selector));
+    if(hasInput){
+      // Inspect only rendered game labels. Never send the page text or input contents.
+      const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+      let t;
+      while((t=walker.nextNode())){
+        if(!/^\s*name(?:\s|$)/i.test(t.nodeValue)) continue;
+        const parent=t.parentElement;
+        if(!parent || parent.closest('#kr-helper,script,style,textarea,button,[role="log"],[contenteditable],[class*="chat" i]')) continue;
+        const block=parent.closest('p,div,h1,h2,h3,h4,[role="heading"]');
+        if(block && !block.querySelector('input,textarea,button')) candidates.add(block);
+        candidates.add(parent);
+      }
+    }
+    for(const candidate of candidates){
+      if(candidate.closest('.pf-say, [role="log"]') || candidate.querySelector('input,button,textarea')) continue;
+      const value=readLabel(candidate,true);
+      if(value && (!fallbackNode || candidate.contains(fallbackNode) || !fallbackNode.contains(candidate))) fallbackNode=candidate;
+    }
+    return readLabel(fallbackNode,true);
+  }
+  function checkPrompt() {
+    const text=detectPrompt() || null;
     if ((text || null) === lastPrompt && partyMode === inParty()) return;
     partyMode = inParty();
     releasePending();
@@ -1803,11 +2085,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     queuedPick = null;
     helperSubmission = null;
     lastPrompt = text || null;
+    autoEl.textContent='';
     $('.body').scrollTop=0;
     refreshSuggestions(lastPrompt);
     promptSeenAt = Date.now();
     promptWordCount = text?.match(/[\p{L}\p{N}]+(?:['’‑-][\p{L}\p{N}]+)*/gu)?.length || 0;
-    answerPage = 0;
+    listEl.scrollTop=0;
     lastSubmitted = null;
     roundDoneFor = null;
     auto.prompt = null;
@@ -1816,6 +2099,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     render(lastPrompt);
   }
   let partyMode = inParty();
+  const rescan=()=>{if(!document.hidden) checkPrompt();};
+  document.addEventListener('visibilitychange',rescan);
+  setInterval(rescan,1200);
   modeControls();
   let queued = false;
   new MutationObserver((changes) => {
@@ -1829,7 +2115,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       checkPrompt();
       checkResults();
     });
-  }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style'] });
+  }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class','style','hidden','aria-hidden','inert'] });
   checkPrompt();
   checkResults();
   // ENABLE word list, common subset prioritised: github.com/dolph/dictionary.

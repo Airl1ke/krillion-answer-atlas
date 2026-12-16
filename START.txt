@@ -1,4 +1,4 @@
-KRILLION ANSWER ATLAS  v5.33
+KRILLION ANSWER ATLAS  v5.37
 Windows and macOS  |  Chrome or Firefox
 
 1. Extract the ZIP. On Windows, right-click it and choose Extract All.
@@ -11,5 +11,5 @@ If you cannot open the guide, see README.md. Atlas-Cloud.user.js belongs in
 Tampermonkey. Do not double-click it or run it as a Windows application.
 
 While enabled, Atlas sends prompts for suggestions and shares successful
-game results automatically. Review the notice when opening Krillion.
+game results automatically, including previously saved personal results missing from the cloud. Review the notice when opening Krillion.
 To stop sharing, turn Atlas off in Tampermonkey.
